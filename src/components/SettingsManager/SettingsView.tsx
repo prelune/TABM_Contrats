@@ -19,7 +19,8 @@ import {
   Edit3,
   Scale,
   Clock,
-  Calendar
+  Calendar,
+  Palette
 } from 'lucide-react';
 import { Establishment, AppSettings } from '../../types';
 
@@ -29,6 +30,7 @@ interface SettingsViewProps {
   onUpdateEstablishment: (id: string, updated: Partial<Establishment>) => void;
   onUpdateSettings: (newSettings: AppSettings) => void;
   onExportExcel: () => void;
+  onOpenBrandCharter?: () => void;
 }
 
 export const SettingsView: React.FC<SettingsViewProps> = ({
@@ -37,6 +39,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onUpdateEstablishment,
   onUpdateSettings,
   onExportExcel,
+  onOpenBrandCharter,
 }) => {
   // Active selected establishment
   const [selectedEstId, setSelectedEstId] = useState<string>(
@@ -252,6 +255,24 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             Exporter vers Excel
           </button>
         </div>
+
+        {onOpenBrandCharter && (
+          <div className="mt-4 p-3.5 rounded-xl bg-purple-50/70 border border-purple-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start sm:items-center gap-2.5 text-xs text-purple-900">
+              <Palette className="w-4 h-4 text-purple-600 shrink-0 mt-0.5 sm:mt-0" />
+              <span>
+                <strong>Nouveau :</strong> Importez directement votre <strong>papier à en-tête PDF ou Word (.docx)</strong> pour reprendre automatiquement l'en-tête, le pied de page, la police et les couleurs de votre entreprise.
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={onOpenBrandCharter}
+              className="px-3.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition shrink-0 cursor-pointer"
+            >
+              Ouvrir Charte Graphique
+            </button>
+          </div>
+        )}
 
         {saveSuccess && (
           <div className="mt-4 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center justify-between animate-in fade-in">

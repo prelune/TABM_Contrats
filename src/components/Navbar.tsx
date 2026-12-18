@@ -11,13 +11,14 @@ import {
   CheckCircle2, 
   AlertTriangle,
   Sliders,
-  Bus
+  Bus,
+  Palette
 } from 'lucide-react';
 import { AppDatabase } from '../types';
 
 interface NavbarProps {
-  activeTab: 'generator' | 'history' | 'articles' | 'matrix' | 'settings' | 'tags';
-  setActiveTab: (tab: 'generator' | 'history' | 'articles' | 'matrix' | 'settings' | 'tags') => void;
+  activeTab: 'generator' | 'history' | 'articles' | 'matrix' | 'branding' | 'settings' | 'tags';
+  setActiveTab: (tab: 'generator' | 'history' | 'articles' | 'matrix' | 'branding' | 'settings' | 'tags') => void;
   db: AppDatabase;
   onExportExcel: () => void;
   onImportExcel: (e: React.ChangeEvent<HTMLInputElement>) => void;
@@ -202,6 +203,22 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             <Calculator className="w-4 h-4 mr-2 text-amber-400" />
             Métiers & Salaires
+          </button>
+
+          <button
+            id="tab-btn-branding"
+            onClick={() => setActiveTab('branding')}
+            className={`flex items-center px-3.5 py-2.5 text-sm font-semibold border-b-2 whitespace-nowrap transition ${
+              activeTab === 'branding'
+                ? 'border-purple-500 text-white bg-slate-800/50'
+                : 'border-transparent text-slate-400 hover:text-slate-200 hover:border-slate-700'
+            }`}
+          >
+            <Palette className="w-4 h-4 mr-2 text-purple-400" />
+            Charte Graphique
+            {db.establishments.some((e) => e.brandCharter?.enabled) && (
+              <span className="ml-2 w-2 h-2 rounded-full bg-emerald-400" title="Charte active" />
+            )}
           </button>
 
           <button

@@ -2353,6 +2353,7 @@ export const ContractWizard: React.FC<ContractWizardProps> = ({
         articles={db.articles}
         selectedArticleIds={selectedArticleIds}
         contractNumber={generatedContractNumber || `TABM-${new Date().getFullYear()}-${db.contracts.length.toString().padStart(3, '0')}`}
+        establishments={db.establishments}
       />
 
       {/* Save Template Modal */}

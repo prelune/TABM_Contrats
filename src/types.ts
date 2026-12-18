@@ -27,6 +27,43 @@ export interface EstablishmentTrialPeriods {
   cdiOuvrier?: string;      // Par défaut: "2 mois" (OUV)
 }
 
+export interface BrandCharter {
+  enabled: boolean;
+  sourceType?: 'pdf' | 'docx' | 'manual';
+  sourceFileName?: string;
+  importedAt?: string;
+
+  // Mode de rendu : en-tête/pied extraits ou fond de page A4 complet
+  layoutMode: 'header_footer' | 'full_page_background';
+
+  // En-tête
+  headerImageUrl?: string;
+  headerHtml?: string;
+  headerCropPercent?: number; // % de hauteur depuis le haut pour recadrage PDF
+  headerRepeatOnAllPages?: boolean;
+
+  // Pied de page
+  footerImageUrl?: string;
+  footerHtml?: string;
+  footerCropPercent?: number; // % de hauteur depuis le bas pour recadrage PDF
+  footerRepeatOnAllPages?: boolean;
+
+  // Fond de page A4 complet (papier à en-tête pleine page)
+  fullPageBackgroundUrl?: string;
+  pageMarginTopMm?: number;
+  pageMarginBottomMm?: number;
+  pageMarginSideMm?: number;
+
+  // Typographie & couleurs (reprises du document ou personnalisées)
+  fontFamily?: string;
+  fontSizePt?: number;
+  lineHeight?: number;
+  primaryColor?: string;
+  accentColor?: string;
+  textColor?: string;
+  showContractSubtitle?: boolean;
+}
+
 export interface Establishment {
   id: string; // e.g. "etab-1", "etab-2", "etab-3"
   code: string; // e.g. "ETAB-LYON-URBAIN", "ETAB-RHONE-INTER", "ETAB-TOURISME"
@@ -47,6 +84,7 @@ export interface Establishment {
   salaryCalculationMode?: 'point_value' | 'manual'; // 'point_value' (Calcul par valeur du point) ou 'manual' (Grille propre / Saisie manuelle)
   pointValue?: number; // Valeur du point spécifique à l'établissement (ex: 10.45 €)
   trialPeriods?: EstablishmentTrialPeriods; // Durées des périodes d'essai personnalisables par établissement
+  brandCharter?: BrandCharter; // Charte graphique importée (PDF / Word / manuelle)
 }
 
 export interface WorkflowStepConfig {

@@ -29,6 +29,7 @@ import { ContractsHistoryView } from './components/WorkflowHistory/ContractsHist
 import { ArticlesList } from './components/ArticlesManager/ArticlesList';
 import { SalaryMatrixView } from './components/SalaryMatrix/SalaryMatrixView';
 import { SettingsView } from './components/SettingsManager/SettingsView';
+import { BrandCharterView } from './components/BrandCharterManager/BrandCharterView';
 import { TagsReferenceModal } from './components/TagsReference/TagsReferenceModal';
 import { 
   CheckCircle2, 
@@ -49,7 +50,7 @@ export default function App() {
     return createEmptyDatabase();
   });
 
-  const [activeTab, setActiveTab] = useState<'generator' | 'history' | 'articles' | 'matrix' | 'settings' | 'tags'>('generator');
+  const [activeTab, setActiveTab] = useState<'generator' | 'history' | 'articles' | 'matrix' | 'branding' | 'settings' | 'tags'>('generator');
   const [isTagsModalOpen, setIsTagsModalOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<{ type: 'success' | 'info' | 'error'; text: string } | null>(null);
   
@@ -370,6 +371,7 @@ export default function App() {
               <ContractsHistoryView
                 contracts={db.contracts}
                 articles={db.articles}
+                establishments={db.establishments}
                 workflowSteps={db.workflowSteps}
                 onUpdateWorkflowStepConfig={handleUpdateWorkflowStepConfig}
                 onUpdateContractWorkflow={handleUpdateContractWorkflow}
@@ -403,6 +405,15 @@ export default function App() {
               />
             )}
 
+            {activeTab === 'branding' && (
+              <BrandCharterView
+                establishments={db.establishments}
+                defaultEstablishmentId={db.settings.defaultEstablishmentId}
+                onUpdateEstablishment={handleUpdateEstablishment}
+                onExportExcel={handleExportExcel}
+              />
+            )}
+
             {activeTab === 'settings' && (
               <SettingsView
                 establishments={db.establishments}
@@ -410,6 +421,7 @@ export default function App() {
                 onUpdateEstablishment={handleUpdateEstablishment}
                 onUpdateSettings={handleUpdateSettings}
                 onExportExcel={handleExportExcel}
+                onOpenBrandCharter={() => setActiveTab('branding')}
               />
             )}
           </>

@@ -7,7 +7,8 @@ import {
   GeneratedContract, 
   Establishment, 
   WorkflowStepConfig,
-  ContractWorkflowSteps
+  ContractWorkflowSteps,
+  BrandCharter
 } from '../types';
 import { 
   DEFAULT_SETTINGS, 
@@ -279,6 +280,25 @@ export function exportDatabaseToExcel(db: AppDatabase, filenamePrefix = 'TABM_Co
   const wsEstablishments = XLSX.utils.json_to_sheet(establishmentsRows);
   XLSX.utils.book_append_sheet(wb, wsEstablishments, 'Etablissements');
 
+  // 2bis. Feuille CHARTE_GRAPHIQUE (En-têtes / Pieds de page / Styles PDF & Word découpés en blocs <= 24 000 car.)
+  const charterRows: Array<{ Etablissement_ID: string; Chunk_Index: number; Data_Chunk: string }> = [];
+  const CHUNK_SIZE = 24000;
+  (db.establishments || DEFAULT_ESTABLISHMENTS).forEach((etab) => {
+    if (!etab.brandCharter) return;
+    const serialized = JSON.stringify(etab.brandCharter);
+    for (let i = 0; i < serialized.length; i += CHUNK_SIZE) {
+      charterRows.push({
+        Etablissement_ID: etab.id,
+        Chunk_Index: Math.floor(i / CHUNK_SIZE),
+        Data_Chunk: serialized.slice(i, i + CHUNK_SIZE),
+      });
+    }
+  });
+  if (charterRows.length > 0) {
+    const wsCharter = XLSX.utils.json_to_sheet(charterRows);
+    XLSX.utils.book_append_sheet(wb, wsCharter, 'Charte_Graphique');
+  }
+
   // 3. Feuille PROCESSUS_WORKFLOW (Cases à cocher personnalisables du process de signature)
   const workflowRows = (db.workflowSteps || DEFAULT_WORKFLOW_STEPS).map((step, idx) => ({
     ID: step.id,
@@ -509,6 +529,36 @@ export function parseExcelToDatabase(dataBuffer: ArrayBuffer): AppDatabase {
         },
       }));
     }
+  }
+
+  // 2bis. Lire Charte_Graphique (si présente)
+  if (wb.SheetNames.includes('Charte_Graphique')) {
+    const ws = wb.Sheets['Charte_Graphique'];
+    const rows = XLSX.utils.sheet_to_json<any>(ws);
+    const chunksByEst = new Map<string, Array<{ idx: number; data: string }>>();
+    rows.forEach((r) => {
+      const estId = String(r.Etablissement_ID || '').trim();
+      if (!estId) return;
+      const idx = Number(r.Chunk_Index || 0);
+      const data = String(r.Data_Chunk || '');
+      if (!chunksByEst.has(estId)) {
+        chunksByEst.set(estId, []);
+      }
+      chunksByEst.get(estId)!.push({ idx, data });
+    });
+
+    chunksByEst.forEach((chunks, estId) => {
+      chunks.sort((a, b) => a.idx - b.idx);
+      const rawJson = chunks.map((c) => c.data).join('');
+      try {
+        const parsedCharter = JSON.parse(rawJson) as BrandCharter;
+        newDb.establishments = newDb.establishments.map((est) =>
+          est.id === estId ? { ...est, brandCharter: parsedCharter } : est
+        );
+      } catch (err) {
+        console.warn(`Impossible de restaurer la charte graphique pour ${estId}:`, err);
+      }
+    });
   }
 
   // 3. Lire Processus_Workflow (cases à cocher personnalisées)

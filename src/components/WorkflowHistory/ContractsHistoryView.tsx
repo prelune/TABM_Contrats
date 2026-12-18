@@ -23,7 +23,7 @@ import {
   Plus,
   ArrowUpDown
 } from 'lucide-react';
-import { GeneratedContract, ContractWorkflowSteps, ContractArticle, WorkflowStepConfig } from '../../types';
+import { GeneratedContract, ContractWorkflowSteps, ContractArticle, WorkflowStepConfig, Establishment } from '../../types';
 import { CONTRACT_TYPE_LABELS, EMPLOYEE_STATUS_LABELS, DEFAULT_WORKFLOW_STEPS } from '../../data/defaultData';
 import { formatEuro, formatDateFrench } from '../../utils/contractCompiler';
 import { ContractPreviewModal } from '../ContractGenerator/ContractPreviewModal';
@@ -31,6 +31,7 @@ import { ContractPreviewModal } from '../ContractGenerator/ContractPreviewModal'
 interface ContractsHistoryViewProps {
   contracts: GeneratedContract[];
   articles: ContractArticle[];
+  establishments?: Establishment[];
   workflowSteps?: WorkflowStepConfig[];
   onUpdateWorkflowStepConfig?: (steps: WorkflowStepConfig[]) => void;
   onUpdateContractWorkflow: (contractId: string, updatedWorkflow: Partial<ContractWorkflowSteps>) => void;
@@ -42,6 +43,7 @@ interface ContractsHistoryViewProps {
 export const ContractsHistoryView: React.FC<ContractsHistoryViewProps> = ({
   contracts,
   articles,
+  establishments,
   workflowSteps,
   onUpdateWorkflowStepConfig,
   onUpdateContractWorkflow,
@@ -460,6 +462,7 @@ export const ContractsHistoryView: React.FC<ContractsHistoryViewProps> = ({
           articles={articles}
           selectedArticleIds={activePreviewContract.selectedArticleIds}
           contractNumber={activePreviewContract.contractNumber}
+          establishments={establishments}
         />
       )}
 
