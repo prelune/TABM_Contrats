@@ -23,6 +23,7 @@ import {
   Palette
 } from 'lucide-react';
 import { Establishment, AppSettings } from '../../types';
+import { formatPointValue } from '../../utils/contractCompiler';
 
 interface SettingsViewProps {
   establishments: Establishment[];
@@ -52,6 +53,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [formData, setFormData] = useState<Establishment>({
     ...activeEstablishment,
   });
+  const [pointValueText, setPointValueText] = useState<string>(
+    String(activeEstablishment?.pointValue ?? 10.45)
+  );
 
   // Track if active establishment changed to sync local state
   const prevEstIdRef = useRef<string>(selectedEstId);
@@ -59,6 +63,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     prevEstIdRef.current = selectedEstId;
     const nextEst = establishments.find((e) => e.id === selectedEstId) || establishments[0];
     setFormData({ ...nextEst });
+    setPointValueText(String(nextEst?.pointValue ?? 10.45));
   }
 
   const [isDragging, setIsDragging] = useState(false);
@@ -71,6 +76,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     const est = establishments.find((e) => e.id === id);
     if (est) {
       setFormData({ ...est });
+      setPointValueText(String(est.pointValue ?? 10.45));
     }
     setSaveSuccess(false);
   };
@@ -709,7 +715,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   : 'bg-purple-50 text-purple-700 border-purple-200'
               }`}>
                 {(formData.salaryCalculationMode || 'point_value') === 'point_value'
-                  ? `Valeur du point : ${(formData.pointValue || 10.45).toFixed(2)} €`
+                  ? `Valeur du point : ${formatPointValue(formData.pointValue ?? 10.45)} €`
                   : 'Saisie manuelle / Grille propre'}
               </span>
             </div>
@@ -812,14 +818,26 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     <div className="relative">
                       <input
                         id="est-point-val"
-                        type="number"
-                        step="0.01"
-                        min="0"
-                        value={formData.pointValue ?? 10.45}
-                        onChange={(e) => setFormData({ ...formData, pointValue: parseFloat(e.target.value) || 0 })}
-                        className="w-32 px-3 py-2 text-sm font-bold text-slate-900 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-hidden text-right font-mono"
+                        type="text"
+                        inputMode="decimal"
+                        required
+                        value={pointValueText}
+                        onChange={(e) => {
+                          const raw = e.target.value;
+                          if (/^[0-9]*[.,]?[0-9]*$/.test(raw)) {
+                            setPointValueText(raw);
+                            const parsed = parseFloat(raw.replace(',', '.'));
+                            if (!isNaN(parsed) && parsed >= 0) {
+                              setFormData({ ...formData, pointValue: parsed });
+                            } else if (raw === '') {
+                              setFormData({ ...formData, pointValue: 0 });
+                            }
+                          }
+                        }}
+                        placeholder="10.45"
+                        className="w-36 px-3 py-2 pr-7 text-sm font-bold text-slate-900 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-hidden text-right font-mono"
                       />
-                      <span className="absolute right-8 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
+                      <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
                         €
                       </span>
                     </div>
@@ -1248,7 +1266,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   </div>
                   {(formData.salaryCalculationMode || 'point_value') === 'point_value' ? (
                     <div>
-                      Rémunération mensuelle brute calculée sur la base du coefficient conventionnel <strong>140</strong> multiplié par la valeur du point d'établissement fixée à <strong>{(formData.pointValue || 10.45).toFixed(2)} €</strong>, soit un salaire de base de <strong>{((140 * (formData.pointValue || 10.45))).toFixed(2)} €</strong> pour 35h.
+                      Rémunération mensuelle brute calculée sur la base du coefficient conventionnel <strong>140</strong> multiplié par la valeur du point d'établissement fixée à <strong>{formatPointValue(formData.pointValue ?? 10.45)} €</strong>, soit un salaire de base de <strong>{((140 * (formData.pointValue || 10.45))).toFixed(2)} €</strong> pour 35h.
                     </div>
                   ) : (
                     <div>

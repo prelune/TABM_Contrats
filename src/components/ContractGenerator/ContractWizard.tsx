@@ -45,7 +45,7 @@ import {
   WORK_TIME_REGIME_LABELS
 } from '../../types';
 import { CONTRACT_TYPE_LABELS, EMPLOYEE_STATUS_LABELS } from '../../data/defaultData';
-import { calculateSalary, formatEuro, stripArticlePrefix, computeDefaultTrialPeriod, formatDateFrench } from '../../utils/contractCompiler';
+import { calculateSalary, formatEuro, formatPointValue, stripArticlePrefix, computeDefaultTrialPeriod, formatDateFrench } from '../../utils/contractCompiler';
 import { ContractPreviewModal } from './ContractPreviewModal';
 
 export interface ArticleCategoryStyle {
@@ -1069,7 +1069,7 @@ export const ContractWizard: React.FC<ContractWizardProps> = ({
                               : 'bg-purple-100/80 text-purple-800 border-purple-200'
                           }`}>
                             {(est.salaryCalculationMode || 'point_value') === 'point_value'
-                              ? `Point : ${(est.pointValue || 10.45).toFixed(2)} €`
+                              ? `Point : ${formatPointValue(est.pointValue ?? 10.45)} €`
                               : 'Grille propre / Manuel'}
                           </span>
                         </div>
@@ -1102,7 +1102,7 @@ export const ContractWizard: React.FC<ContractWizardProps> = ({
                       <span className={formData.salaryCalculationMode === 'manual' ? 'text-purple-700 font-bold' : 'text-blue-700 font-bold'}>
                         {formData.salaryCalculationMode === 'manual'
                           ? 'Saisie manuelle libre / Grille propre d\'établissement'
-                          : `Calcul par valeur du point d'établissement (${(formData.pointValue || 10.45).toFixed(2)} €)`}
+                          : `Calcul par valeur du point d'établissement (${formatPointValue(formData.pointValue ?? 10.45)} €)`}
                       </span>
                     </div>
                   </div>
@@ -1297,7 +1297,7 @@ export const ContractWizard: React.FC<ContractWizardProps> = ({
                 </h2>
               </div>
               <span className="text-[11px] text-blue-700 font-bold bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200">
-                Valeur point : {db.settings.pointValue.toFixed(2)} €
+                Valeur point : {formatPointValue(db.settings.pointValue)} €
               </span>
             </div>
 
@@ -1418,7 +1418,7 @@ export const ContractWizard: React.FC<ContractWizardProps> = ({
                           Valeur du Point ({currentEst?.shortName})
                         </label>
                         <div className="px-3 py-2 text-xs font-mono font-bold bg-white border border-slate-200 rounded-lg text-slate-800">
-                          {effectivePointValue.toFixed(2)} €
+                          {formatPointValue(effectivePointValue)} €
                         </div>
                       </div>
 
@@ -1451,7 +1451,7 @@ export const ContractWizard: React.FC<ContractWizardProps> = ({
                       <div className="text-xs text-blue-900">
                         <div className="font-semibold">Calcul automatique d'après la grille de l'établissement :</div>
                         <div className="text-[11px] text-blue-700 mt-0.5">
-                          {formData.coefficient} × {effectivePointValue.toFixed(2)} €
+                          {formData.coefficient} × {formatPointValue(effectivePointValue)} €
                           {(formData.additionalBonus || 0) > 0 && ` + ${formData.additionalBonus} € prime`}
                           {' = '}
                           <span className="font-bold">{formatEuro(formData.monthlyGrossSalary)} € brut</span>
@@ -1549,7 +1549,7 @@ export const ContractWizard: React.FC<ContractWizardProps> = ({
                           }}
                           className="text-[10px] font-semibold text-purple-700 hover:text-purple-900 bg-white px-2.5 py-1 rounded border border-purple-300 hover:bg-purple-100/50 transition"
                         >
-                          Remplir avec valeur indicative ({effectivePointValue.toFixed(2)} €)
+                          Remplir avec valeur indicative ({formatPointValue(effectivePointValue)} €)
                         </button>
 
                         <div className="text-right">

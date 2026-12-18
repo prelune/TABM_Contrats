@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { JobPosition, EmployeeStatus, AppSettings, Establishment } from '../../types';
 import { EMPLOYEE_STATUS_LABELS } from '../../data/defaultData';
-import { formatEuro } from '../../utils/contractCompiler';
+import { formatEuro, formatPointValue } from '../../utils/contractCompiler';
 
 interface SalaryMatrixViewProps {
   settings: AppSettings;
@@ -226,7 +226,7 @@ export const SalaryMatrixView: React.FC<SalaryMatrixViewProps> = ({
                         ? 'bg-blue-100/70 text-blue-800 border-blue-200'
                         : 'bg-purple-100/70 text-purple-800 border-purple-200'
                     }`}>
-                      {estMode === 'point_value' ? `Point : ${estPoint.toFixed(2)} €` : 'Grille propre / Manuel'}
+                      {estMode === 'point_value' ? `Point : ${formatPointValue(estPoint)} €` : 'Grille propre / Manuel'}
                     </span>
                     <span className="text-[10px] text-slate-400 font-mono">
                       {est.code}
@@ -260,7 +260,7 @@ export const SalaryMatrixView: React.FC<SalaryMatrixViewProps> = ({
                     <>
                       Pour cet établissement, le salaire brut mensuel de base est obtenu via :{' '}
                       <code className="bg-white px-1.5 py-0.5 rounded font-mono text-blue-900 border border-blue-200 font-bold">
-                        Coefficient métier × {effectivePointValue.toFixed(2)} €
+                        Coefficient métier × {formatPointValue(effectivePointValue)} €
                       </code>.
                     </>
                   ) : (

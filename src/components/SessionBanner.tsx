@@ -1,6 +1,7 @@
 import React from 'react';
 import { FileSpreadsheet } from 'lucide-react';
 import { AppDatabase } from '../types';
+import { formatPointValue } from '../utils/contractCompiler';
 
 interface SessionBannerProps {
   db: AppDatabase;
@@ -28,7 +29,7 @@ export const SessionBanner: React.FC<SessionBannerProps> = ({
             Session active en mémoire locale :
           </span>
           <span className="text-slate-600">
-            <strong>{db.contracts.length}</strong> contrat(s) • <strong>{db.articles.length}</strong> clauses • <strong>{db.jobs.length}</strong> métiers référencés (Point : <strong>{db.settings.pointValue.toFixed(2)} €</strong>)
+            <strong>{db.contracts.length}</strong> contrat(s) • <strong>{db.articles.length}</strong> clauses • <strong>{db.jobs.length}</strong> métiers référencés (Point : <strong>{formatPointValue(db.settings.pointValue)} €</strong>)
           </span>
         </div>
 

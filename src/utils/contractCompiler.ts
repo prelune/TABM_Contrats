@@ -8,6 +8,14 @@ export function formatEuro(amount: number): string {
   }).format(amount);
 }
 
+export function formatPointValue(value: number): string {
+  const num = Number(value) || 0;
+  return new Intl.NumberFormat('fr-FR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 12,
+  }).format(num);
+}
+
 export function formatDateFrench(dateString?: string): string {
   if (!dateString) return '';
   const date = new Date(dateString);
@@ -47,7 +55,7 @@ export function replaceContractTags(text: string, data: ContractEmployeeData): s
   const monthlyHoursFormatted = (data.monthlyHours || (weeklyHoursNum * 52 / 12)).toFixed(2).replace('.', ',');
   const monthlySalaryStr = formatEuro(data.monthlyGrossSalary);
   const hourlyRateStr = formatEuro(data.hourlyRate);
-  const pointValueStr = formatEuro(data.pointValue);
+  const pointValueStr = formatPointValue(data.pointValue);
 
   const fullAddress = [data.address, data.postalCode, data.city].filter(Boolean).join(', ');
   const companyFullAddress = [data.companyAddress, data.companyCity].filter(Boolean).join(', ');

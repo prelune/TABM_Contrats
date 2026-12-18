@@ -22,6 +22,7 @@ import {
   exportDatabaseToExcel, 
   parseExcelToDatabase 
 } from './utils/excelStorage';
+import { formatPointValue } from './utils/contractCompiler';
 import { Navbar } from './components/Navbar';
 import { SessionBanner } from './components/SessionBanner';
 import { ContractWizard } from './components/ContractGenerator/ContractWizard';
@@ -213,7 +214,7 @@ export default function App() {
       ...prev,
       settings: newSettings,
     }));
-    showToast(`Valeur du point d'entreprise fixée à ${newSettings.pointValue.toFixed(2)} €`, 'success');
+    showToast(`Valeur du point d'entreprise fixée à ${formatPointValue(newSettings.pointValue)} €`, 'success');
   };
 
   const handleAddJob = (jobData: Omit<JobPosition, 'id'>) => {
